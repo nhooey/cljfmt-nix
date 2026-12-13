@@ -4,8 +4,17 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.05";
     flake-utils.url = "github:numtide/flake-utils";
-    clj-nix.url = "github:jlesquembre/clj-nix";
-    devshell.url = "github:numtide/devshell";
+    clj-nix = {
+      url = "github:jlesquembre/clj-nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        devshell.follows = "devshell";
+      };
+    };
+    devshell = {
+      url = "github:numtide/devshell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -16,7 +25,13 @@
     # no skill inputs.
     agent-skill-flake = {
       url = "github:nhooey/agent-skill-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        systems.follows = "flake-utils/systems";
+        flake-parts.follows = "clj-nix/nix-fetcher-data/flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+        devshell.follows = "devshell";
+      };
     };
   };
 
