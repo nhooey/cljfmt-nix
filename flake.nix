@@ -2,7 +2,7 @@
   description = "Build cljfmt (weavejester/cljfmt) using clj-nix, with a runnable package and dev shell";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
     clj-nix = {
       url = "github:jlesquembre/clj-nix";
@@ -19,20 +19,6 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # The builder library, not a skill: its `lib.devshellSkillsHook` wires the
-    # `skills-devshell/` sub-flake into the dev shell. The skill sources live
-    # only in that sub-flake's lock, invoked at runtime, so this flake carries
-    # no skill inputs.
-    agent-skill-flake = {
-      url = "github:nhooey/agent-skill-flake";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        systems.follows = "flake-utils/systems";
-        flake-parts.follows = "clj-nix/nix-fetcher-data/flake-parts";
-        treefmt-nix.follows = "treefmt-nix";
-        devshell.follows = "devshell";
-      };
-    };
   };
 
   outputs =
@@ -43,7 +29,6 @@
       clj-nix,
       devshell,
       treefmt-nix,
-      agent-skill-flake,
       ...
     }@inputs:
 
@@ -51,10 +36,6 @@
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-
-        # Installs the `skills-devshell/` sub-flake's skills into `.agents/skills/`
-        # on entering the dev shell, and adds the `skills` commands.
-        devshellSkills = agent-skill-flake.lib.devshellSkillsHook { };
 
         # Build the Clojure app using clj-nix, sourcing deps from the local deps.edn.
         # The clj-nix overlay exposes the `clj-nix` namespace on pkgs.
@@ -88,20 +69,10 @@
         };
 
         # `nix fmt` formats the tree; `checks.formatting` fails on any file it
-        # would change. The pinned nixpkgs' `treefmt` and `nixfmt` are the old
-        # v0.6 runner and the classic formatter, hence the explicit packages.
-        # Clojure is formatted by the cljfmt this flake builds.
+        # would change. Clojure is formatted by the cljfmt this flake builds.
         treefmtEval = treefmt-nix.lib.evalModule pkgs {
           projectRootFile = "flake.nix";
-          package = pkgs.treefmt2;
-          programs.nixfmt = {
-            enable = true;
-            package = pkgs.nixfmt-rfc-style;
-          };
-          # The skills sub-flake follows agent-skill-flake's layout, which a
-          # newer nixfmt than this nixpkgs' keeps. Excluded per formatter:
-          # treefmt 2.0.0-rc2 ignores the top-level `excludes` key.
-          settings.formatter.nixfmt.excludes = [ "skills-devshell/*" ];
+          programs.nixfmt.enable = true;
           programs.shfmt = {
             enable = true;
             indent_size = 2;
@@ -152,7 +123,6 @@
         # Developer shell with categorized commands using numtide/devshell
         devShells.default = devshell.legacyPackages.${system}.mkShell {
           name = "nix-cljfmt-dev";
-          devshell.startup.install-skills.text = devshellSkills.startup;
           packages = [
             pkgs.git
             pkgs.jq
@@ -197,7 +167,7 @@
               help = "Check, bump and relock the packaged cljfmt version (version, bump, lock)";
               package = nix-cljfmt;
             }
-          ] ++ devshellSkills.commands;
+          ];
         };
       }
     );
