@@ -1,5 +1,5 @@
 {
-  description = "Development-only flake inputs for nix-cljfmt";
+  description = "Development-only flake inputs for cljfmt-nix";
 
   inputs = {
     # Named with a `dev-` prefix so `flake-parts` `partitions` (`inputs //

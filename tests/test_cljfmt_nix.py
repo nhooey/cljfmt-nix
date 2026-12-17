@@ -1,4 +1,4 @@
-"""Tests for bin/nix-cljfmt's argument parsing and its pure core.
+"""Tests for bin/cljfmt-nix's argument parsing and its pure core.
 
 Run with `python3 -m unittest discover -s tests`; `nix flake check` runs them.
 """
@@ -13,9 +13,9 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-TOOL = Path(__file__).resolve().parent.parent / "bin" / "nix-cljfmt"
-_loader = importlib.machinery.SourceFileLoader("nix_cljfmt", str(TOOL))
-_spec = importlib.util.spec_from_loader("nix_cljfmt", _loader)
+TOOL = Path(__file__).resolve().parent.parent / "bin" / "cljfmt-nix"
+_loader = importlib.machinery.SourceFileLoader("cljfmt_nix", str(TOOL))
+_spec = importlib.util.spec_from_loader("cljfmt_nix", _loader)
 tool = importlib.util.module_from_spec(_spec)
 _loader.exec_module(tool)
 
@@ -58,7 +58,7 @@ def flake(version="0.15.2"):
 def readme(version="0.15.2", link=None):
     link = link or version
     return (
-        "# nix-cljfmt\n\n"
+        "# cljfmt-nix\n\n"
         f"This package builds [`weavejester/cljfmt {version}`]"
         f"(https://github.com/weavejester/cljfmt/releases/tag/{link}).\n"
     )

@@ -18,16 +18,16 @@
     let
       cljfmt-app = self.packages.${system}.default;
 
-      # `nix-cljfmt`: checks, bumps and relocks the packaged cljfmt version.
-      # The script stays runnable as `bin/nix-cljfmt` outside the dev shell,
+      # `cljfmt-nix`: checks, bumps and relocks the packaged cljfmt version.
+      # The script stays runnable as `bin/cljfmt-nix` outside the dev shell,
       # which can't build while `deps.edn` and `deps-lock.json` disagree.
-      nix-cljfmt = pkgs.writeShellApplication {
-        name = "nix-cljfmt";
+      cljfmt-nix = pkgs.writeShellApplication {
+        name = "cljfmt-nix";
         runtimeInputs = [
           pkgs.git
           pkgs.python3
         ];
-        text = ''exec python3 ${../bin/nix-cljfmt} "$@"'';
+        text = ''exec python3 ${../bin/cljfmt-nix} "$@"'';
       };
     in
     {
@@ -57,20 +57,20 @@
         touch $out
       '';
 
-      # Runs nix-cljfmt's unit tests, and checks through the dev shell's
+      # Runs cljfmt-nix's unit tests, and checks through the dev shell's
       # wrapper that every file states the same cljfmt version.
-      checks.nix-cljfmt = pkgs.runCommand "nix-cljfmt-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+      checks.cljfmt-nix = pkgs.runCommand "cljfmt-nix-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
         export PYTHONDONTWRITEBYTECODE=1
         cp -r ${../bin} bin
         cp -r ${../tests} tests
         python3 -m unittest discover -s tests
-        ${nix-cljfmt}/bin/nix-cljfmt --root ${self} version --check
+        ${cljfmt-nix}/bin/cljfmt-nix --root ${self} version --check
         touch $out
       '';
 
       # Developer shell with categorized commands using numtide/devshell
       devshells.default = {
-        name = "nix-cljfmt-dev";
+        name = "cljfmt-nix-dev";
         packages = [
           pkgs.git
           pkgs.jq
@@ -110,10 +110,10 @@
             command = "clj -Stree || true";
           }
           {
-            name = "nix-cljfmt";
+            name = "cljfmt-nix";
             category = "maintenance";
             help = "Check, bump and relock the packaged cljfmt version (version, bump, lock)";
-            package = nix-cljfmt;
+            package = cljfmt-nix;
           }
         ];
       };

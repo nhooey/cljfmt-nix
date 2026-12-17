@@ -13,14 +13,14 @@ Commands:
   lock [--dry-run]                 regenerate deps-lock.json from deps.edn
 
 Examples:
-  nix-cljfmt version --check
-  nix-cljfmt bump 0.15.3 --dry-run
-  nix-cljfmt lock
+  cljfmt-nix version --check
+  cljfmt-nix bump 0.15.3 --dry-run
+  cljfmt-nix lock
 
 Exit status: 0 on success, 1 when a check or a command it runs fails,
 2 on bad usage.
 
-Only the standard library is used, so `bin/nix-cljfmt` also runs outside
+Only the standard library is used, so `bin/cljfmt-nix` also runs outside
 the dev shell, given `python3`, `git` and `nix` on `PATH`.
 """
 
@@ -186,9 +186,9 @@ def lock_plan() -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="nix-cljfmt",
+        prog="cljfmt-nix",
         description="Check, bump and lock the cljfmt release this flake packages.",
-        epilog="Example: nix-cljfmt bump 0.15.3 --dry-run",
+        epilog="Example: cljfmt-nix bump 0.15.3 --dry-run",
     )
     parser.add_argument(
         "--root",
@@ -201,7 +201,7 @@ def build_parser() -> argparse.ArgumentParser:
         "version",
         help="print the cljfmt version each file states",
         description=f"Print the cljfmt version stated in {', '.join(FILES)}.",
-        epilog="Example: nix-cljfmt version --check",
+        epilog="Example: cljfmt-nix version --check",
     )
     version.add_argument(
         "--check",
@@ -217,7 +217,7 @@ def build_parser() -> argparse.ArgumentParser:
             f"Set the cljfmt tag and sha in {DEPS_EDN}, the version in {FLAKE} and "
             f"{README}, then regenerate {DEPS_LOCK} as `lock` does."
         ),
-        epilog="Example: nix-cljfmt bump 0.15.3 --dry-run",
+        epilog="Example: cljfmt-nix bump 0.15.3 --dry-run",
     )
     bump.add_argument("version", metavar="VERSION", help="the upstream git tag, such as 0.15.3")
     bump.add_argument(
@@ -233,7 +233,7 @@ def build_parser() -> argparse.ArgumentParser:
         "lock",
         help=f"regenerate {DEPS_LOCK} from {DEPS_EDN}",
         description=f"Regenerate {DEPS_LOCK} from {DEPS_EDN} by running: {lock_plan()}",
-        epilog="Example: nix-cljfmt lock",
+        epilog="Example: cljfmt-nix lock",
     )
     lock.add_argument(
         "--dry-run", action="store_true", help="print the command instead of running it"
@@ -324,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return COMMANDS[args.command](find_root(args.root), args)
     except ToolError as error:
-        print(f"nix-cljfmt: {error}", file=sys.stderr)
+        print(f"cljfmt-nix: {error}", file=sys.stderr)
         return 1
 
 
