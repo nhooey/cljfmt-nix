@@ -1,4 +1,4 @@
-# nix-cljfmt
+# cljfmt-nix
 
 A Nix Flake package for [`weavejester/cljfmt`](https://github.com/weavejester/cljfmt).
 
@@ -13,6 +13,6 @@ This package builds [`weavejester/cljfmt 0.15.2`](https://github.com/weavejester
 
 ## Updating cljfmt
 
-`nix-cljfmt bump VERSION` points `deps.edn`, `flake.nix` and this README at another upstream tag, then regenerates `deps-lock.json` with `nix-cljfmt lock`. `nix-cljfmt version --check` says whether they all agree. Run `nix-cljfmt --help` for the options.
+`cljfmt-nix bump VERSION` points `deps.edn`, `flake.nix` and this README at another upstream tag, then regenerates `deps-lock.json` with `cljfmt-nix lock`. `cljfmt-nix version --check` says whether they all agree. Run `cljfmt-nix --help` for the options.
 
-The dev shell can't build while `deps.edn` and `deps-lock.json` disagree. When that happens, run the same tool from the checkout as `bin/nix-cljfmt lock`, with `python3`, `git` and `nix` on `PATH`.
+The dev shell can't build while `deps.edn` and `deps-lock.json` disagree. When that happens, run the same tool from the checkout as `bin/cljfmt-nix lock`, with `python3`, `git` and `nix` on `PATH`.
